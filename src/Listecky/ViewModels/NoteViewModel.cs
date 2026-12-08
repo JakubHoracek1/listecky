@@ -25,7 +25,14 @@ public sealed partial class NoteViewModel : ObservableObject
 
     public double Angle => Model.Angle;
 
-    public DateTime CreatedAt => Model.CreatedAt;
+    public string CreatedLabel => FormatCreated(Model.CreatedAt, DateTime.Now);
+
+    /// <summary>"dnes 14:05", "včera 9:12", jinak datum.</summary>
+    public static string FormatCreated(DateTime created, DateTime now) =>
+        created.Date == now.Date ? $"dnes {created:H:mm}"
+        : created.Date == now.Date.AddDays(-1) ? $"včera {created:H:mm}"
+        : created.Year == now.Year ? $"{created.Day}. {created.Month}."
+        : $"{created.Day}. {created.Month}. {created.Year}";
 
     /// <summary>Nově vytvořený lísteček si po zobrazení vezme kurzor.</summary>
     public bool FocusOnLoad { get; set; }

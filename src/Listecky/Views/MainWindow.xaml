@@ -5,56 +5,134 @@
                  xmlns:vm="clr-namespace:Listecky.ViewModels"
                  xmlns:views="clr-namespace:Listecky.Views"
                  Title="Lístečky"
-                 Width="1200" Height="780"
-                 MinWidth="720" MinHeight="480"
+                 Width="1200" Height="800"
+                 MinWidth="900" MinHeight="520"
                  WindowStartupLocation="CenterScreen"
-                 ExtendsContentIntoTitleBar="True">
-    <Grid>
+                 WindowBackdropType="None"
+                 WindowCornerPreference="Round"
+                 Background="{StaticResource WallBrush}"
+                 ExtendsContentIntoTitleBar="True"
+                 UseLayoutRounding="True">
+    <Grid Background="{StaticResource WallBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Title="Lístečky" />
+        <ui:TitleBar Height="32" />
 
-        <DockPanel Grid.Row="1" Margin="16,4,16,12" LastChildFill="False">
-            <ui:Button DockPanel.Dock="Left"
+        <!-- Hlavička -->
+        <DockPanel Grid.Row="1" Margin="22,0,22,14" LastChildFill="False">
+            <!-- Znak aplikace: malý lísteček se špendlíkem -->
+            <Grid DockPanel.Dock="Left" Width="42" Height="42" Margin="0,0,14,0">
+                <Border Margin="4" CornerRadius="3,3,10,3" Background="{StaticResource Note.Yellow}">
+                    <Border.RenderTransform>
+                        <RotateTransform Angle="-6" CenterX="17" CenterY="17" />
+                    </Border.RenderTransform>
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="270" Opacity="0.28" />
+                    </Border.Effect>
+                </Border>
+                <Ellipse Width="12" Height="12" VerticalAlignment="Top" Margin="0,2,0,0">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush GradientOrigin="0.35,0.3">
+                            <GradientStop Color="#FF9C8F" Offset="0" />
+                            <GradientStop Color="#D6332A" Offset="0.6" />
+                            <GradientStop Color="#7C130F" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+            </Grid>
+            <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                <TextBlock Text="Lístečky" FontFamily="{StaticResource HandFont}" FontSize="30"
+                           Foreground="{StaticResource InkBrush}" Margin="0,-6,0,-4" />
+                <TextBlock Text="{Binding CountSummary}" FontSize="12" Foreground="{StaticResource InkSoftBrush}" />
+            </StackPanel>
+
+            <ui:Button DockPanel.Dock="Right"
                        Appearance="Primary"
+                       Height="38" Padding="16,0"
+                       VerticalAlignment="Center"
+                       CornerRadius="19"
                        Content="Nový lísteček"
                        Icon="{ui:SymbolIcon Add24}"
                        ToolTip="Ctrl+N"
                        Click="OnAddNoteClick" />
-            <ui:Button DockPanel.Dock="Left"
-                       Margin="8,0,0,0"
+            <ui:Button DockPanel.Dock="Right"
+                       Height="38" Padding="16,0" Margin="0,0,10,0"
+                       VerticalAlignment="Center"
+                       CornerRadius="19"
                        Content="Vrátit smazaný"
                        Icon="{ui:SymbolIcon ArrowUndo24}"
                        ToolTip="Ctrl+Z"
                        Command="{Binding UndoDeleteCommand}" />
-
             <ui:TextBox x:Name="SearchBox"
                         DockPanel.Dock="Right"
-                        Width="260"
+                        Width="230" Height="38" Margin="0,0,10,0"
+                        VerticalAlignment="Center"
                         PlaceholderText="Hledat (Ctrl+F)"
                         Icon="{ui:SymbolIcon Search24}"
-                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
-            <TextBlock DockPanel.Dock="Right"
-                       Margin="0,0,12,0"
-                       VerticalAlignment="Center"
-                       Opacity="0.7"
-                       Text="{Binding SearchSummary}" />
+                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                <ui:TextBox.Resources>
+                    <CornerRadius x:Key="ControlCornerRadius">19</CornerRadius>
+                </ui:TextBox.Resources>
+            </ui:TextBox>
+            <TextBlock DockPanel.Dock="Right" Margin="0,0,12,0" VerticalAlignment="Center"
+                       Foreground="{StaticResource InkSoftBrush}" Text="{Binding SearchSummary}" />
         </DockPanel>
 
-        <!-- Dřevěný rám kolem nástěnky -->
-        <Border Grid.Row="2" Margin="12,0,12,12" Padding="8" CornerRadius="8" Background="#6D4528">
-            <Grid>
+        <!-- Nástěnka v dřevěném rámu -->
+        <Grid Grid.Row="2" Margin="20,0,20,22">
+            <!-- Stín celé nástěnky na zdi -->
+            <Border CornerRadius="14" Background="#5A3A20">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="26" ShadowDepth="8" Direction="270" Opacity="0.35" />
+                </Border.Effect>
+                <Border.CacheMode>
+                    <BitmapCache />
+                </Border.CacheMode>
+            </Border>
+
+            <Border CornerRadius="14" Background="{x:Static views:Textures.Wood}" />
+            <!-- Zkosení rámu: světlo shora, stín dole -->
+            <Border CornerRadius="14" BorderThickness="2">
+                <Border.BorderBrush>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#80FFE2B8" Offset="0" />
+                        <GradientStop Color="#20FFE2B8" Offset="0.5" />
+                        <GradientStop Color="#80180A00" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.BorderBrush>
+            </Border>
+            <Border Margin="15" CornerRadius="6" BorderThickness="2">
+                <Border.BorderBrush>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#A0180A00" Offset="0" />
+                        <GradientStop Color="#40180A00" Offset="0.5" />
+                        <GradientStop Color="#70FFE2B8" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.BorderBrush>
+            </Border>
+
+            <ContentControl Style="{StaticResource ScrewStyle}" Margin="3" HorizontalAlignment="Left" VerticalAlignment="Top" />
+            <ContentControl Style="{StaticResource ScrewStyle}" Margin="3" HorizontalAlignment="Right" VerticalAlignment="Top" />
+            <ContentControl Style="{StaticResource ScrewStyle}" Margin="3" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
+            <ContentControl Style="{StaticResource ScrewStyle}" Margin="3" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+
+            <Grid Margin="17" ClipToBounds="True">
                 <ScrollViewer x:Name="Scroller"
                               FocusVisualStyle="{x:Null}"
                               HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Resources>
+                        <SolidColorBrush x:Key="ScrollBarThumbFill" Color="#70FFF0D8" />
+                        <SolidColorBrush x:Key="ScrollBarTrackFillPointerOver" Color="#30200C00" />
+                    </ScrollViewer.Resources>
                     <Grid x:Name="BoardSurface"
                           Width="{x:Static vm:BoardViewModel.BoardWidth}"
                           Height="{x:Static vm:BoardViewModel.BoardHeight}"
+                          Background="{x:Static views:Textures.Cork}"
                           MouseLeftButtonDown="OnBoardMouseDown">
                         <ItemsControl ItemsSource="{Binding Notes}" Focusable="False">
                             <ItemsControl.ItemsPanel>
@@ -78,12 +156,38 @@
                     </Grid>
                 </ScrollViewer>
 
-                <!-- Nápověda na prázdné nástěnce -->
-                <Border HorizontalAlignment="Center" VerticalAlignment="Center"
-                        Padding="28,20" CornerRadius="10" Background="#E6FFFDF6"
-                        IsHitTestVisible="False">
-                    <Border.Style>
-                        <Style TargetType="Border">
+                <!-- Osvětlení: ztmavené okraje a stín, který rám vrhá na korek -->
+                <Rectangle IsHitTestVisible="False">
+                    <Rectangle.Fill>
+                        <RadialGradientBrush Center="0.45,0.35" GradientOrigin="0.45,0.35" RadiusX="0.85" RadiusY="0.95">
+                            <GradientStop Color="#12FFF4DC" Offset="0" />
+                            <GradientStop Color="#00000000" Offset="0.55" />
+                            <GradientStop Color="#38200C00" Offset="1" />
+                        </RadialGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Rectangle Height="14" VerticalAlignment="Top" IsHitTestVisible="False">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#70200C00" Offset="0" />
+                            <GradientStop Color="#00200C00" Offset="1" />
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Rectangle Width="10" HorizontalAlignment="Left" IsHitTestVisible="False">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#50200C00" Offset="0" />
+                            <GradientStop Color="#00200C00" Offset="1" />
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+
+                <!-- Prázdná nástěnka: nápověda na vlastním lístečku -->
+                <Grid HorizontalAlignment="Center" VerticalAlignment="Center"
+                      Width="300" Height="190" IsHitTestVisible="False">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
                             <Setter Property="Visibility" Value="Collapsed" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsEmpty}" Value="True">
@@ -91,16 +195,26 @@
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </Border.Style>
-                    <StackPanel>
-                        <TextBlock Text="Nástěnka je prázdná" FontSize="20" FontWeight="SemiBold"
+                    </Grid.Style>
+                    <Grid.RenderTransform>
+                        <RotateTransform Angle="-2" CenterX="150" CenterY="95" />
+                    </Grid.RenderTransform>
+                    <Border CornerRadius="3,3,26,3" Background="{StaticResource Note.Yellow}">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="20" ShadowDepth="7" Direction="280" Opacity="0.4" />
+                        </Border.Effect>
+                    </Border>
+                    <ToggleButton Style="{StaticResource PinStyle}" IsChecked="True" Focusable="False"
+                                  VerticalAlignment="Top" Margin="0,-8,0,0" />
+                    <StackPanel VerticalAlignment="Center" Margin="20,14,20,0">
+                        <TextBlock Text="Nástěnka je prázdná" FontFamily="{StaticResource HandFont}" FontSize="28"
                                    Foreground="{StaticResource InkBrush}" HorizontalAlignment="Center" />
-                        <TextBlock Text="Dvojklikněte na korek nebo stiskněte Ctrl+N."
-                                   Margin="0,6,0,0" Foreground="{StaticResource InkBrush}"
-                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="Dvojklikněte na korek&#10;nebo stiskněte Ctrl+N."
+                                   FontFamily="{StaticResource HandFont}" FontSize="17" TextWrapping="Wrap"
+                                   TextAlignment="Center" Margin="0,8,0,0" Foreground="{StaticResource InkBrush}" />
                     </StackPanel>
-                </Border>
+                </Grid>
             </Grid>
-        </Border>
+        </Grid>
     </Grid>
 </ui:FluentWindow>

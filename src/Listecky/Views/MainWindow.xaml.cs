@@ -17,7 +17,6 @@ public partial class MainWindow : FluentWindow
         _board = board;
         InitializeComponent();
         DataContext = board;
-        BoardSurface.Background = CorkTexture.Create();
 
         // Smazaný lísteček s sebou odnese fokus; bez něj by nefungovaly klávesové zkratky.
         board.Notes.CollectionChanged += (_, e) =>

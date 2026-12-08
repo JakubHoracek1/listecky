@@ -4,6 +4,7 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
              xmlns:behaviors="clr-namespace:Listecky.Behaviors"
+             xmlns:views="clr-namespace:Listecky.Views"
              xmlns:vm="clr-namespace:Listecky.ViewModels"
              Width="{x:Static vm:NoteViewModel.Width}"
              Height="{x:Static vm:NoteViewModel.Height}"
@@ -13,13 +14,26 @@
         <RotateTransform Angle="{Binding Angle}" />
     </UserControl.RenderTransform>
 
-    <!-- Lístečky, které neodpovídají hledání, se ztlumí. -->
+    <!-- Lístečky, které neodpovídají hledání, se plynule ztlumí. -->
     <UserControl.Style>
         <Style TargetType="UserControl">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsMatch}" Value="False">
-                    <Setter Property="Opacity" Value="0.2" />
                     <Setter Property="IsHitTestVisible" Value="False" />
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.18" Duration="0:0:0.2" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.ExitActions>
                 </DataTrigger>
             </Style.Triggers>
         </Style>
@@ -33,20 +47,74 @@
         </b:EventTrigger>
     </b:Interaction.Triggers>
 
-    <Grid>
-        <!-- Stín je na samostatném prvku, aby efekt nerozmazával text. -->
-        <Border Background="{Binding Color, Converter={StaticResource NoteColorToBrush}}" CornerRadius="3">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="16" ShadowDepth="5" Direction="280" Opacity="0.4" />
-            </Border.Effect>
-        </Border>
+    <!-- Vnější vrstva: animace přišpendlení a odpadnutí. -->
+    <Grid RenderTransformOrigin="0.5,0.3">
+        <Grid.RenderTransform>
+            <TransformGroup>
+                <ScaleTransform x:Name="EntryScale" />
+                <RotateTransform x:Name="FallRotate" />
+                <TranslateTransform x:Name="FallMove" />
+            </TransformGroup>
+        </Grid.RenderTransform>
 
-        <Border Background="{Binding Color, Converter={StaticResource NoteColorToBrush}}" CornerRadius="3">
+        <!-- Vnitřní vrstva: zvednutí při najetí a tažení. -->
+        <Grid x:Name="Body" RenderTransformOrigin="0.5,0.1">
+            <Grid.RenderTransform>
+                <ScaleTransform x:Name="LiftScale" />
+            </Grid.RenderTransform>
+
+            <!-- Stíny jsou samostatné prvky, aby efekt nerozmazával text. -->
+            <Path x:Name="Shadow" Data="{StaticResource ShadowGeometry}" Fill="#2A1400" Opacity="0.42">
+                <Path.RenderTransform>
+                    <TranslateTransform x:Name="ShadowMove" />
+                </Path.RenderTransform>
+                <Path.Effect>
+                    <BlurEffect Radius="16" />
+                </Path.Effect>
+                <Path.CacheMode>
+                    <BitmapCache />
+                </Path.CacheMode>
+            </Path>
+            <Path Data="{StaticResource PaperGeometry}" Fill="#2A1400" Opacity="0.2" Margin="0,1.5,0,-1.5">
+                <Path.Effect>
+                    <BlurEffect Radius="3" />
+                </Path.Effect>
+                <Path.CacheMode>
+                    <BitmapCache />
+                </Path.CacheMode>
+            </Path>
+
+            <!-- Papír: barva, zrno, lepicí proužek, horní hrana a ohnutý roh. -->
+            <Path Data="{StaticResource PaperGeometry}" Fill="{Binding Color, Converter={StaticResource NoteColorToBrush}}" />
+            <Path Data="{StaticResource PaperGeometry}" Fill="{x:Static views:Textures.PaperGrain}" />
+            <Rectangle Height="38" VerticalAlignment="Top" RadiusX="3" RadiusY="3">
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#0E000000" Offset="0" />
+                        <GradientStop Color="#08000000" Offset="0.92" />
+                        <GradientStop Color="#00000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <Rectangle Height="1" VerticalAlignment="Top" Margin="3,0" Fill="#B3FFFFFF" />
+            <Path Data="{StaticResource CurlGeometry}">
+                <Path.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#99FFFFFF" Offset="0.2" />
+                        <GradientStop Color="#33FFFFFF" Offset="0.6" />
+                        <GradientStop Color="#26000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Path.Fill>
+                <Path.Effect>
+                    <DropShadowEffect BlurRadius="5" ShadowDepth="2" Direction="135" Opacity="0.22" />
+                </Path.Effect>
+            </Path>
+
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="34" />
+                    <RowDefinition Height="38" />
                     <RowDefinition Height="*" />
-                    <RowDefinition Height="34" />
+                    <RowDefinition Height="38" />
                 </Grid.RowDefinitions>
 
                 <Thumb Style="{StaticResource DragHandleStyle}">
@@ -55,9 +123,10 @@
                     </b:Interaction.Behaviors>
                 </Thumb>
 
+                <!-- Špendlík přesahuje horní hranu papíru. -->
                 <ToggleButton Style="{StaticResource PinStyle}"
                               VerticalAlignment="Top"
-                              Margin="0,2,0,0"
+                              Margin="0,-9,0,-2"
                               ToolTip="Připnout / odepnout"
                               AutomationProperties.Name="Připnout lísteček"
                               IsChecked="{Binding IsPinned, Mode=OneWay}"
@@ -65,44 +134,34 @@
 
                 <TextBox x:Name="Editor"
                          Grid.Row="1"
-                         Margin="14,2,10,2"
+                         Margin="18,2,12,0"
                          Style="{StaticResource NoteTextBoxStyle}"
                          Text="{Binding Text, UpdateSourceTrigger=PropertyChanged, Delay=400}"
                          LostKeyboardFocus="OnEditorLostFocus" />
 
-                <DockPanel Grid.Row="2" Margin="14,0,6,4" LastChildFill="False">
+                <DockPanel Grid.Row="2" Margin="18,0,22,5" LastChildFill="False">
                     <TextBlock DockPanel.Dock="Left"
                                VerticalAlignment="Center"
-                               Foreground="{StaticResource InkBrush}"
-                               Opacity="0.55"
-                               FontSize="11"
-                               Text="{Binding CreatedAt, StringFormat={}{0:d. M. H:mm}}" />
+                               Foreground="{StaticResource InkSoftBrush}"
+                               FontFamily="Segoe UI"
+                               FontSize="10.5"
+                               Text="{Binding CreatedLabel}" />
+
                     <Button DockPanel.Dock="Right"
                             Style="{StaticResource NoteButtonStyle}"
                             ToolTip="Smazat"
                             AutomationProperties.Name="Smazat lísteček"
-                            Command="{Binding DataContext.DeleteNoteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                            CommandParameter="{Binding}">
+                            Click="OnDeleteClick">
                         <ui:SymbolIcon Symbol="Delete20" />
                     </Button>
 
                     <!-- Paleta barev se ukáže po najetí myší na lísteček. -->
                     <ItemsControl DockPanel.Dock="Right"
-                                  Margin="0,0,6,0"
+                                  Margin="0,0,4,0"
                                   VerticalAlignment="Center"
                                   Focusable="False"
-                                  ItemsSource="{x:Static vm:NoteViewModel.Palette}">
-                        <ItemsControl.Style>
-                            <Style TargetType="ItemsControl">
-                                <Setter Property="Opacity" Value="0" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                 Value="True">
-                                        <Setter Property="Opacity" Value="1" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ItemsControl.Style>
+                                  ItemsSource="{x:Static vm:NoteViewModel.Palette}"
+                                  Style="{StaticResource RevealOnHoverStyle}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <StackPanel Orientation="Horizontal" />
@@ -114,12 +173,19 @@
                                         Background="{Binding Converter={StaticResource NoteColorToBrush}}"
                                         AutomationProperties.Name="{Binding}"
                                         Command="{Binding DataContext.ChangeColorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                        CommandParameter="{Binding}" />
+                                        CommandParameter="{Binding}">
+                                    <Button.Tag>
+                                        <MultiBinding Converter="{StaticResource AreEqual}">
+                                            <Binding />
+                                            <Binding Path="DataContext.Color" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                        </MultiBinding>
+                                    </Button.Tag>
+                                </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </DockPanel>
             </Grid>
-        </Border>
+        </Grid>
     </Grid>
 </UserControl>

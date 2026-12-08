@@ -30,6 +30,7 @@ public sealed partial class BoardViewModel : ObservableObject
         Notes.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(IsEmpty));
+            OnPropertyChanged(nameof(CountSummary));
             OnPropertyChanged(nameof(SearchSummary));
         };
     }
@@ -37,6 +38,14 @@ public sealed partial class BoardViewModel : ObservableObject
     public ObservableCollection<NoteViewModel> Notes { get; }
 
     public bool IsEmpty => Notes.Count == 0;
+
+    public string CountSummary => Notes.Count switch
+    {
+        0 => "zatím žádný lísteček",
+        1 => "1 lísteček",
+        >= 2 and <= 4 => $"{Notes.Count} lístečky",
+        _ => $"{Notes.Count} lístečků"
+    };
 
     public string SearchSummary => string.IsNullOrWhiteSpace(SearchText)
         ? ""

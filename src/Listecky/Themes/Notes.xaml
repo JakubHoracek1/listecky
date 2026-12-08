@@ -2,35 +2,43 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:converters="clr-namespace:Listecky.Converters">
 
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Themes/Palette.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
     <converters:NoteColorToBrushConverter x:Key="NoteColorToBrush" />
+    <converters:AreEqualConverter x:Key="AreEqual" />
 
-    <SolidColorBrush x:Key="InkBrush" Color="#2E2A24" />
-    <!-- Klíče odpovídají hodnotám výčtu NoteColor. -->
-    <SolidColorBrush x:Key="Note.Yellow" Color="#FFF1A8" />
-    <SolidColorBrush x:Key="Note.Pink" Color="#FFCBD8" />
-    <SolidColorBrush x:Key="Note.Blue" Color="#C3E4FF" />
-    <SolidColorBrush x:Key="Note.Green" Color="#D2F2C0" />
-    <SolidColorBrush x:Key="Note.Purple" Color="#E2D3FA" />
+    <!-- Obrys papíru s ohnutým pravým dolním rohem (lísteček 230 × 230). -->
+    <Geometry x:Key="PaperGeometry">M 3,0 L 227,0 Q 230,0 230,3 L 230,203 C 229,216 219,228 204,230 L 3,230 Q 0,230 0,227 L 0,3 Q 0,0 3,0 Z</Geometry>
+    <Geometry x:Key="CurlGeometry">M 230,203 C 229,216 219,228 204,230 C 210,224 212,217 211,209 C 218,211 225,209 230,203 Z</Geometry>
+    <!-- Stín je dole prohnutý, takže rohy vypadají mírně odchlípnuté od nástěnky. -->
+    <Geometry x:Key="ShadowGeometry">M 8,14 L 222,14 L 229,233 Q 115,215 1,233 Z</Geometry>
 
-    <!-- Kolečko pro výběr barvy. -->
+    <!-- Kolečko pro výběr barvy; Tag=True označuje aktuální barvu. -->
     <Style x:Key="SwatchStyle" TargetType="Button">
         <Setter Property="OverridesDefaultStyle" Value="True" />
-        <Setter Property="Width" Value="18" />
-        <Setter Property="Height" Value="18" />
+        <Setter Property="Width" Value="19" />
+        <Setter Property="Height" Value="19" />
         <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid Background="Transparent">
-                        <Ellipse x:Name="Dot" Margin="2.5" Fill="{TemplateBinding Background}"
-                                 Stroke="#55000000" StrokeThickness="1" />
+                        <Ellipse x:Name="Ring" Stroke="{StaticResource InkBrush}" StrokeThickness="1.5" Opacity="0" />
+                        <Ellipse x:Name="Dot" Margin="3" Fill="{TemplateBinding Background}"
+                                 Stroke="#40000000" StrokeThickness="1" />
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="True">
+                            <Setter TargetName="Ring" Property="Opacity" Value="1" />
+                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Dot" Property="Margin" Value="1" />
+                            <Setter TargetName="Dot" Property="Margin" Value="1.5" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Dot" Property="Margin" Value="1" />
+                            <Setter TargetName="Dot" Property="Margin" Value="1.5" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -38,48 +46,78 @@
         </Setter>
     </Style>
 
-    <!-- Špendlík: červený = připnuto, stříbrný = volný. -->
+    <!--
+        Špendlík složený z vrženého stínu, jehly, lemu, hlavičky a odlesku.
+        Volný (stříbrný) je vytažený výš, připnutý (červený) je zaražený do korku.
+    -->
     <Style x:Key="PinStyle" TargetType="ToggleButton">
         <Setter Property="OverridesDefaultStyle" Value="True" />
-        <Setter Property="Width" Value="28" />
-        <Setter Property="Height" Value="28" />
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
         <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Grid Background="Transparent">
-                        <Ellipse x:Name="Head" Width="18" Height="18">
-                            <Ellipse.Fill>
-                                <RadialGradientBrush GradientOrigin="0.35,0.3">
-                                    <GradientStop Color="#FFFFFF" Offset="0" />
-                                    <GradientStop Color="#B8BCC2" Offset="0.6" />
-                                    <GradientStop Color="#7C8088" Offset="1" />
-                                </RadialGradientBrush>
-                            </Ellipse.Fill>
+                    <Canvas Background="Transparent" Width="40" Height="40">
+                        <Ellipse x:Name="CastShadow" Canvas.Left="17" Canvas.Top="19" Width="20" Height="16"
+                                 Fill="#55000000">
                             <Ellipse.Effect>
-                                <DropShadowEffect BlurRadius="5" ShadowDepth="3" Opacity="0.45" />
+                                <BlurEffect Radius="6" />
                             </Ellipse.Effect>
                         </Ellipse>
-                    </Grid>
+                        <Line x:Name="Needle" X1="20" Y1="20" X2="25" Y2="31" Stroke="#9AA0A6" StrokeThickness="2"
+                              StrokeEndLineCap="Triangle" />
+                        <Canvas x:Name="Head">
+                            <Canvas.RenderTransform>
+                                <TranslateTransform />
+                            </Canvas.RenderTransform>
+                            <Ellipse x:Name="Collar" Canvas.Left="8" Canvas.Top="8" Width="24" Height="24" />
+                            <Ellipse x:Name="Cap" Canvas.Left="12" Canvas.Top="10" Width="16" Height="16" Stroke="#33000000" StrokeThickness="0.8" />
+                            <Ellipse Canvas.Left="15" Canvas.Top="12.5" Width="5.5" Height="4" Fill="#D9FFFFFF">
+                                <Ellipse.Effect>
+                                    <BlurEffect Radius="2" />
+                                </Ellipse.Effect>
+                            </Ellipse>
+                        </Canvas>
+                    </Canvas>
+                    <ControlTemplate.Resources>
+                        <RadialGradientBrush x:Key="SilverHead" GradientOrigin="0.35,0.3">
+                            <GradientStop Color="#FFFFFF" Offset="0" />
+                            <GradientStop Color="#BFC5CC" Offset="0.55" />
+                            <GradientStop Color="#6E747C" Offset="1" />
+                        </RadialGradientBrush>
+                        <RadialGradientBrush x:Key="RedHead" GradientOrigin="0.35,0.3">
+                            <GradientStop Color="#FF9C8F" Offset="0" />
+                            <GradientStop Color="#D6332A" Offset="0.55" />
+                            <GradientStop Color="#7C130F" Offset="1" />
+                        </RadialGradientBrush>
+                    </ControlTemplate.Resources>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="False">
+                            <Setter TargetName="Collar" Property="Fill" Value="{StaticResource SilverHead}" />
+                            <Setter TargetName="Cap" Property="Fill" Value="{StaticResource SilverHead}" />
+                        </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Head" Property="Fill">
+                            <Setter TargetName="Collar" Property="Fill" Value="{StaticResource RedHead}" />
+                            <Setter TargetName="Cap" Property="Fill" Value="{StaticResource RedHead}" />
+                            <Setter TargetName="Needle" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="CastShadow" Property="Canvas.Left" Value="12" />
+                            <Setter TargetName="CastShadow" Property="Canvas.Top" Value="15" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Head" Property="RenderTransform">
                                 <Setter.Value>
-                                    <RadialGradientBrush GradientOrigin="0.35,0.3">
-                                        <GradientStop Color="#FF8A80" Offset="0" />
-                                        <GradientStop Color="#C62828" Offset="0.6" />
-                                        <GradientStop Color="#7F1515" Offset="1" />
-                                    </RadialGradientBrush>
+                                    <TranslateTransform X="-1" Y="-2" />
                                 </Setter.Value>
                             </Setter>
                         </Trigger>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Head" Property="Width" Value="22" />
-                            <Setter TargetName="Head" Property="Height" Value="22" />
-                        </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Head" Property="Width" Value="22" />
-                            <Setter TargetName="Head" Property="Height" Value="22" />
+                            <Setter TargetName="Head" Property="RenderTransform">
+                                <Setter.Value>
+                                    <TranslateTransform X="-1" Y="-2" />
+                                </Setter.Value>
+                            </Setter>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -93,8 +131,10 @@
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
         <Setter Property="CaretBrush" Value="{StaticResource InkBrush}" />
-        <Setter Property="FontFamily" Value="Segoe Print, Segoe UI" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="SelectionBrush" Value="#A4562C" />
+        <Setter Property="SelectionOpacity" Value="0.3" />
+        <Setter Property="FontFamily" Value="{StaticResource HandFont}" />
+        <Setter Property="FontSize" Value="19" />
         <Setter Property="AcceptsReturn" Value="True" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
@@ -110,6 +150,7 @@
     <!-- Malé průhledné tlačítko s ikonou v patičce lístečku. -->
     <Style x:Key="NoteButtonStyle" TargetType="Button">
         <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
         <Setter Property="Width" Value="28" />
         <Setter Property="Height" Value="28" />
@@ -117,20 +158,43 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Background" Background="Transparent" CornerRadius="6">
+                    <Border x:Name="Background" Background="Transparent" CornerRadius="14">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Background" Property="Background" Value="#22000000" />
+                            <Setter TargetName="Background" Property="Background" Value="#1F000000" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Background" Property="Background" Value="#22000000" />
+                            <Setter TargetName="Background" Property="Background" Value="#1F000000" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- Prvek, který se plynule ukáže po najetí myší na lísteček. -->
+    <Style x:Key="RevealOnHoverStyle" TargetType="FrameworkElement">
+        <Setter Property="Opacity" Value="0" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
+                <DataTrigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.ExitActions>
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <!-- Neviditelný úchyt, za který se lísteček přetahuje. -->

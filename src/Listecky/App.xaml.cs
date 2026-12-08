@@ -1,5 +1,6 @@
 ﻿using System.IO;
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Listecky.Services;
 using Listecky.ViewModels;
@@ -7,6 +8,7 @@ using Listecky.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
+using Wpf.Ui.Appearance;
 
 namespace Listecky;
 
@@ -29,6 +31,9 @@ public partial class App : Application
         }
 
         DispatcherUnhandledException += OnUnhandledException;
+
+        // Teplý akcent místo systémové modré, aby ladil se dřevem a korkem.
+        ApplicationAccentColorManager.Apply((Color)FindResource("AccentColor"), ApplicationTheme.Light);
 
         try
         {
