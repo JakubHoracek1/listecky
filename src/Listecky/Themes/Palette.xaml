@@ -1,0 +1,37 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Písmo je přibalené v aplikaci (Assets/Fonts, licence OFL). -->
+    <FontFamily x:Key="HandFont">pack://application:,,,/Assets/Fonts/#Patrick Hand</FontFamily>
+
+    <Color x:Key="AccentColor">#A4562C</Color>
+
+    <SolidColorBrush x:Key="InkBrush" Color="#33291F" />
+    <SolidColorBrush x:Key="InkSoftBrush" Color="#8C33291F" />
+    <LinearGradientBrush x:Key="WallBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FBF7EF" Offset="0" />
+        <GradientStop Color="#EFE6D6" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- Papíry. Klíče odpovídají hodnotám výčtu NoteColor. -->
+    <LinearGradientBrush x:Key="Note.Yellow" StartPoint="0.2,0" EndPoint="0.8,1">
+        <GradientStop Color="#FFF6B8" Offset="0" />
+        <GradientStop Color="#FFE98A" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Note.Pink" StartPoint="0.2,0" EndPoint="0.8,1">
+        <GradientStop Color="#FFD6E0" Offset="0" />
+        <GradientStop Color="#FFB5C8" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Note.Blue" StartPoint="0.2,0" EndPoint="0.8,1">
+        <GradientStop Color="#D3EDFF" Offset="0" />
+        <GradientStop Color="#ABD8FA" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Note.Green" StartPoint="0.2,0" EndPoint="0.8,1">
+        <GradientStop Color="#E0F7C9" Offset="0" />
+        <GradientStop Color="#C0E9A0" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Note.Purple" StartPoint="0.2,0" EndPoint="0.8,1">
+        <GradientStop Color="#EBDFFF" Offset="0" />
+        <GradientStop Color="#D2BEF7" Offset="1" />
+    </LinearGradientBrush>
+</ResourceDictionary>
