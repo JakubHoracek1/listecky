@@ -1,0 +1,86 @@
+<UserControl x:Class="Listecky.Views.NoteView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:behaviors="clr-namespace:Listecky.Behaviors"
+             xmlns:vm="clr-namespace:Listecky.ViewModels"
+             Width="{x:Static vm:NoteViewModel.Width}"
+             Height="{x:Static vm:NoteViewModel.Height}"
+             RenderTransformOrigin="0.5,0.05">
+
+    <UserControl.RenderTransform>
+        <RotateTransform Angle="{Binding Angle}" />
+    </UserControl.RenderTransform>
+
+    <b:Interaction.Triggers>
+        <b:EventTrigger EventName="PreviewMouseDown">
+            <b:InvokeCommandAction
+                Command="{Binding DataContext.BringToFrontCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                CommandParameter="{Binding}" />
+        </b:EventTrigger>
+    </b:Interaction.Triggers>
+
+    <Grid>
+        <!-- Stín je na samostatném prvku, aby efekt nerozmazával text. -->
+        <Border Background="{StaticResource Note.Yellow}" CornerRadius="3">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="16" ShadowDepth="5" Direction="280" Opacity="0.4" />
+            </Border.Effect>
+        </Border>
+
+        <Border Background="{StaticResource Note.Yellow}" CornerRadius="3">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="34" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="34" />
+                </Grid.RowDefinitions>
+
+                <Thumb Style="{StaticResource DragHandleStyle}" ToolTip="Tažením přesunete lísteček">
+                    <b:Interaction.Behaviors>
+                        <behaviors:DragNoteBehavior />
+                    </b:Interaction.Behaviors>
+                </Thumb>
+
+                <!-- Špendlík -->
+                <Ellipse Width="18" Height="18" VerticalAlignment="Top" Margin="0,7,0,0" IsHitTestVisible="False">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush GradientOrigin="0.35,0.3">
+                            <GradientStop Color="#FF8A80" Offset="0" />
+                            <GradientStop Color="#C62828" Offset="0.6" />
+                            <GradientStop Color="#7F1515" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                    <Ellipse.Effect>
+                        <DropShadowEffect BlurRadius="5" ShadowDepth="3" Opacity="0.45" />
+                    </Ellipse.Effect>
+                </Ellipse>
+
+                <TextBox x:Name="Editor"
+                         Grid.Row="1"
+                         Margin="14,2,10,2"
+                         Style="{StaticResource NoteTextBoxStyle}"
+                         Text="{Binding Text, UpdateSourceTrigger=PropertyChanged, Delay=400}"
+                         LostKeyboardFocus="OnEditorLostFocus" />
+
+                <DockPanel Grid.Row="2" Margin="14,0,6,4" LastChildFill="False">
+                    <TextBlock DockPanel.Dock="Left"
+                               VerticalAlignment="Center"
+                               Foreground="{StaticResource InkBrush}"
+                               Opacity="0.55"
+                               FontSize="11"
+                               Text="{Binding CreatedAt, StringFormat={}{0:d. M. H:mm}}" />
+                    <Button DockPanel.Dock="Right"
+                            Style="{StaticResource NoteButtonStyle}"
+                            ToolTip="Smazat"
+                            AutomationProperties.Name="Smazat lísteček"
+                            Command="{Binding DataContext.DeleteNoteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            CommandParameter="{Binding}">
+                        <ui:SymbolIcon Symbol="Delete20" />
+                    </Button>
+                </DockPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
