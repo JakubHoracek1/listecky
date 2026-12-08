@@ -1,4 +1,5 @@
 using System.Windows;
+using Listecky.Models;
 using Listecky.ViewModels;
 
 namespace Listecky.Tests;
@@ -81,6 +82,28 @@ public class BoardViewModelTests
         board.BringToFrontCommand.Execute(first);
 
         Assert.True(first.ZIndex > second.ZIndex);
+    }
+
+    [Fact]
+    public void PinnedNoteCannotBeMoved()
+    {
+        var note = AddNote(CreateBoard());
+
+        note.TogglePinCommand.Execute(null);
+        note.MoveBy(50, 50);
+
+        Assert.Equal((100d, 100d), (note.X, note.Y));
+        Assert.True(Assert.Single(_repository.Stored.Values).IsPinned);
+    }
+
+    [Fact]
+    public void ChangingColorIsSaved()
+    {
+        var note = AddNote(CreateBoard());
+
+        note.ChangeColorCommand.Execute(NoteColor.Purple);
+
+        Assert.Equal(NoteColor.Purple, Assert.Single(_repository.Stored.Values).Color);
     }
 
     [Fact]

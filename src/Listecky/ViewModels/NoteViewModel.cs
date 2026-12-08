@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Listecky.Models;
 
 namespace Listecky.ViewModels;
@@ -17,6 +18,8 @@ public sealed partial class NoteViewModel : ObservableObject
         _changed = changed;
     }
 
+    public static IReadOnlyList<NoteColor> Palette { get; } = Enum.GetValues<NoteColor>();
+
     public Note Model { get; }
 
     public double Angle => Model.Angle;
@@ -32,6 +35,30 @@ public sealed partial class NoteViewModel : ObservableObject
         set
         {
             if (SetProperty(Model.Text, value, Model, (m, v) => m.Text = v))
+            {
+                _changed(this);
+            }
+        }
+    }
+
+    public NoteColor Color
+    {
+        get => Model.Color;
+        private set
+        {
+            if (SetProperty(Model.Color, value, Model, (m, v) => m.Color = v))
+            {
+                _changed(this);
+            }
+        }
+    }
+
+    public bool IsPinned
+    {
+        get => Model.IsPinned;
+        private set
+        {
+            if (SetProperty(Model.IsPinned, value, Model, (m, v) => m.IsPinned = v))
             {
                 _changed(this);
             }
@@ -68,9 +95,20 @@ public sealed partial class NoteViewModel : ObservableObject
     /// </summary>
     public void MoveBy(double dx, double dy)
     {
+        if (IsPinned)
+        {
+            return;
+        }
+
         X = Math.Clamp(X + dx, 0, BoardViewModel.BoardWidth - Width);
         Y = Math.Clamp(Y + dy, 0, BoardViewModel.BoardHeight - Height);
     }
 
     public void CommitPosition() => _changed(this);
+
+    [RelayCommand]
+    private void ChangeColor(NoteColor color) => Color = color;
+
+    [RelayCommand]
+    private void TogglePin() => IsPinned = !IsPinned;
 }

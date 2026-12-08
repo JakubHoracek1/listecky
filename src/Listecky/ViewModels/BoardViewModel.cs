@@ -38,6 +38,8 @@ public sealed partial class BoardViewModel : ObservableObject
             X = Math.Clamp(position.X, 0, BoardWidth - NoteViewModel.Width),
             Y = Math.Clamp(position.Y, 0, BoardHeight - NoteViewModel.Height),
             ZIndex = TopZIndex() + 1,
+            // Barvy se u nových lístečků střídají.
+            Color = NoteViewModel.Palette[Notes.Count % NoteViewModel.Palette.Count],
             Angle = Math.Round(Random.Shared.NextDouble() * 5 - 2.5, 1)
         };
 

@@ -23,13 +23,13 @@
 
     <Grid>
         <!-- Stín je na samostatném prvku, aby efekt nerozmazával text. -->
-        <Border Background="{StaticResource Note.Yellow}" CornerRadius="3">
+        <Border Background="{Binding Color, Converter={StaticResource NoteColorToBrush}}" CornerRadius="3">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="16" ShadowDepth="5" Direction="280" Opacity="0.4" />
             </Border.Effect>
         </Border>
 
-        <Border Background="{StaticResource Note.Yellow}" CornerRadius="3">
+        <Border Background="{Binding Color, Converter={StaticResource NoteColorToBrush}}" CornerRadius="3">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="34" />
@@ -37,25 +37,19 @@
                     <RowDefinition Height="34" />
                 </Grid.RowDefinitions>
 
-                <Thumb Style="{StaticResource DragHandleStyle}" ToolTip="Tažením přesunete lísteček">
+                <Thumb Style="{StaticResource DragHandleStyle}">
                     <b:Interaction.Behaviors>
                         <behaviors:DragNoteBehavior />
                     </b:Interaction.Behaviors>
                 </Thumb>
 
-                <!-- Špendlík -->
-                <Ellipse Width="18" Height="18" VerticalAlignment="Top" Margin="0,7,0,0" IsHitTestVisible="False">
-                    <Ellipse.Fill>
-                        <RadialGradientBrush GradientOrigin="0.35,0.3">
-                            <GradientStop Color="#FF8A80" Offset="0" />
-                            <GradientStop Color="#C62828" Offset="0.6" />
-                            <GradientStop Color="#7F1515" Offset="1" />
-                        </RadialGradientBrush>
-                    </Ellipse.Fill>
-                    <Ellipse.Effect>
-                        <DropShadowEffect BlurRadius="5" ShadowDepth="3" Opacity="0.45" />
-                    </Ellipse.Effect>
-                </Ellipse>
+                <ToggleButton Style="{StaticResource PinStyle}"
+                              VerticalAlignment="Top"
+                              Margin="0,2,0,0"
+                              ToolTip="Připnout / odepnout"
+                              AutomationProperties.Name="Připnout lísteček"
+                              IsChecked="{Binding IsPinned, Mode=OneWay}"
+                              Command="{Binding TogglePinCommand}" />
 
                 <TextBox x:Name="Editor"
                          Grid.Row="1"
@@ -79,6 +73,39 @@
                             CommandParameter="{Binding}">
                         <ui:SymbolIcon Symbol="Delete20" />
                     </Button>
+
+                    <!-- Paleta barev se ukáže po najetí myší na lísteček. -->
+                    <ItemsControl DockPanel.Dock="Right"
+                                  Margin="0,0,6,0"
+                                  VerticalAlignment="Center"
+                                  Focusable="False"
+                                  ItemsSource="{x:Static vm:NoteViewModel.Palette}">
+                        <ItemsControl.Style>
+                            <Style TargetType="ItemsControl">
+                                <Setter Property="Opacity" Value="0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                 Value="True">
+                                        <Setter Property="Opacity" Value="1" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ItemsControl.Style>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource SwatchStyle}"
+                                        Background="{Binding Converter={StaticResource NoteColorToBrush}}"
+                                        AutomationProperties.Name="{Binding}"
+                                        Command="{Binding DataContext.ChangeColorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </DockPanel>
             </Grid>
         </Border>

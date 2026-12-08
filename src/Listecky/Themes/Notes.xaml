@@ -1,8 +1,91 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="clr-namespace:Listecky.Converters">
+
+    <converters:NoteColorToBrushConverter x:Key="NoteColorToBrush" />
 
     <SolidColorBrush x:Key="InkBrush" Color="#2E2A24" />
+    <!-- Klíče odpovídají hodnotám výčtu NoteColor. -->
     <SolidColorBrush x:Key="Note.Yellow" Color="#FFF1A8" />
+    <SolidColorBrush x:Key="Note.Pink" Color="#FFCBD8" />
+    <SolidColorBrush x:Key="Note.Blue" Color="#C3E4FF" />
+    <SolidColorBrush x:Key="Note.Green" Color="#D2F2C0" />
+    <SolidColorBrush x:Key="Note.Purple" Color="#E2D3FA" />
+
+    <!-- Kolečko pro výběr barvy. -->
+    <Style x:Key="SwatchStyle" TargetType="Button">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Ellipse x:Name="Dot" Margin="2.5" Fill="{TemplateBinding Background}"
+                                 Stroke="#55000000" StrokeThickness="1" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Dot" Property="Margin" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Dot" Property="Margin" Value="1" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Špendlík: červený = připnuto, stříbrný = volný. -->
+    <Style x:Key="PinStyle" TargetType="ToggleButton">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid Background="Transparent">
+                        <Ellipse x:Name="Head" Width="18" Height="18">
+                            <Ellipse.Fill>
+                                <RadialGradientBrush GradientOrigin="0.35,0.3">
+                                    <GradientStop Color="#FFFFFF" Offset="0" />
+                                    <GradientStop Color="#B8BCC2" Offset="0.6" />
+                                    <GradientStop Color="#7C8088" Offset="1" />
+                                </RadialGradientBrush>
+                            </Ellipse.Fill>
+                            <Ellipse.Effect>
+                                <DropShadowEffect BlurRadius="5" ShadowDepth="3" Opacity="0.45" />
+                            </Ellipse.Effect>
+                        </Ellipse>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Head" Property="Fill">
+                                <Setter.Value>
+                                    <RadialGradientBrush GradientOrigin="0.35,0.3">
+                                        <GradientStop Color="#FF8A80" Offset="0" />
+                                        <GradientStop Color="#C62828" Offset="0.6" />
+                                        <GradientStop Color="#7F1515" Offset="1" />
+                                    </RadialGradientBrush>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Head" Property="Width" Value="22" />
+                            <Setter TargetName="Head" Property="Height" Value="22" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Head" Property="Width" Value="22" />
+                            <Setter TargetName="Head" Property="Height" Value="22" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <!-- Textové pole, které splývá s papírem lístečku. -->
     <Style x:Key="NoteTextBoxStyle" TargetType="TextBox">
@@ -53,6 +136,7 @@
     <Style x:Key="DragHandleStyle" TargetType="Thumb">
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="Cursor" Value="SizeAll" />
+        <Setter Property="ToolTip" Value="Tažením přesunete lísteček" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
@@ -60,5 +144,11 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsPinned}" Value="True">
+                <Setter Property="Cursor" Value="Arrow" />
+                <Setter Property="ToolTip" Value="Lísteček je připnutý" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 </ResourceDictionary>
