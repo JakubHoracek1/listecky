@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Listecky/Listecky.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Listecky.Tests/Listecky.Tests.csproj" />
+  </Folder>
+</Solution>
