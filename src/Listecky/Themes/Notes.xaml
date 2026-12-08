@@ -90,6 +90,7 @@
     <!-- Textové pole, které splývá s papírem lístečku. -->
     <Style x:Key="NoteTextBoxStyle" TargetType="TextBox">
         <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
         <Setter Property="CaretBrush" Value="{StaticResource InkBrush}" />
         <Setter Property="FontFamily" Value="Segoe Print, Segoe UI" />

@@ -13,6 +13,18 @@
         <RotateTransform Angle="{Binding Angle}" />
     </UserControl.RenderTransform>
 
+    <!-- Lístečky, které neodpovídají hledání, se ztlumí. -->
+    <UserControl.Style>
+        <Style TargetType="UserControl">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMatch}" Value="False">
+                    <Setter Property="Opacity" Value="0.2" />
+                    <Setter Property="IsHitTestVisible" Value="False" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Style>
+
     <b:Interaction.Triggers>
         <b:EventTrigger EventName="PreviewMouseDown">
             <b:InvokeCommandAction

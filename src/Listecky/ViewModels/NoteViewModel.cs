@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Listecky.Models;
@@ -28,6 +29,10 @@ public sealed partial class NoteViewModel : ObservableObject
 
     /// <summary>Nově vytvořený lísteček si po zobrazení vezme kurzor.</summary>
     public bool FocusOnLoad { get; set; }
+
+    /// <summary>Odpovídá hledanému výrazu? Neodpovídající lístečky se ztlumí.</summary>
+    [ObservableProperty]
+    private bool _isMatch = true;
 
     public string Text
     {
@@ -105,6 +110,12 @@ public sealed partial class NoteViewModel : ObservableObject
     }
 
     public void CommitPosition() => _changed(this);
+
+    /// <summary>Porovnává bez ohledu na velikost písmen a diakritiku ("mleko" najde "Mléko").</summary>
+    public void ApplySearch(string query) =>
+        IsMatch = string.IsNullOrWhiteSpace(query)
+            || CultureInfo.InvariantCulture.CompareInfo.IndexOf(
+                Text, query.Trim(), CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
 
     [RelayCommand]
     private void ChangeColor(NoteColor color) => Color = color;

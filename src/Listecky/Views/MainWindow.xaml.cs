@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
@@ -18,7 +19,19 @@ public partial class MainWindow : FluentWindow
         DataContext = board;
         BoardSurface.Background = CorkTexture.Create();
 
+        // Smazaný lísteček s sebou odnese fokus; bez něj by nefungovaly klávesové zkratky.
+        board.Notes.CollectionChanged += (_, e) =>
+        {
+            if (e.Action == NotifyCollectionChangedAction.Remove)
+            {
+                FocusBoard();
+            }
+        };
+
         InputBindings.Add(new KeyBinding(new RelayCommand(AddNoteInView), Key.N, ModifierKeys.Control));
+        // Uvnitř textového pole zpracuje Ctrl+Z samo pole, tady se obnovuje smazaný lísteček.
+        InputBindings.Add(new KeyBinding(board.UndoDeleteCommand, Key.Z, ModifierKeys.Control));
+        InputBindings.Add(new KeyBinding(new RelayCommand(() => SearchBox.Focus()), Key.F, ModifierKeys.Control));
     }
 
     protected override void OnClosing(CancelEventArgs e)
@@ -27,6 +40,9 @@ public partial class MainWindow : FluentWindow
         Keyboard.ClearFocus();
         base.OnClosing(e);
     }
+
+    /// <summary>Přesune fokus z textového pole na nástěnku (text se tím uloží).</summary>
+    private void FocusBoard() => Scroller.Focus();
 
     private void OnAddNoteClick(object sender, RoutedEventArgs e) => AddNoteInView();
 
@@ -52,7 +68,7 @@ public partial class MainWindow : FluentWindow
         }
         else
         {
-            Keyboard.ClearFocus();
+            FocusBoard();
         }
 
         e.Handled = true;

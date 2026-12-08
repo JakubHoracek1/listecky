@@ -107,6 +107,53 @@ public class BoardViewModelTests
     }
 
     [Fact]
+    public void UndoRestoresDeletedNote()
+    {
+        var board = CreateBoard();
+        var note = AddNote(board);
+        note.Text = "vrať mě";
+        Assert.False(board.UndoDeleteCommand.CanExecute(null));
+
+        board.DeleteNoteCommand.Execute(note);
+        board.UndoDeleteCommand.Execute(null);
+
+        Assert.Equal("vrať mě", Assert.Single(board.Notes).Text);
+        Assert.Single(_repository.Stored);
+        Assert.False(board.UndoDeleteCommand.CanExecute(null));
+    }
+
+    [Theory]
+    [InlineData("mleko")]
+    [InlineData("MLÉKO ")]
+    public void SearchIgnoresCaseAndDiacritics(string query)
+    {
+        var board = CreateBoard();
+        var milk = AddNote(board);
+        milk.Text = "Koupit mléko";
+        var other = AddNote(board);
+        other.Text = "Zavolat domů";
+
+        board.SearchText = query;
+
+        Assert.True(milk.IsMatch);
+        Assert.False(other.IsMatch);
+        Assert.Equal("Nalezeno: 1 z 2", board.SearchSummary);
+    }
+
+    [Fact]
+    public void AddingNoteClearsSearch()
+    {
+        var board = CreateBoard();
+        var note = AddNote(board);
+        board.SearchText = "nic takového";
+
+        AddNote(board);
+
+        Assert.Equal("", board.SearchText);
+        Assert.True(note.IsMatch);
+    }
+
+    [Fact]
     public void NotesAreLoadedFromRepository()
     {
         AddNote(CreateBoard()).Text = "uložený";

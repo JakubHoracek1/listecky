@@ -13,6 +13,11 @@ public sealed partial class BoardViewModel : ObservableObject
     public const double BoardHeight = 1600;
 
     private readonly INoteRepository _repository;
+    private readonly Stack<NoteViewModel> _deleted = new();
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SearchSummary))]
+    private string _searchText = "";
 
     public BoardViewModel(INoteRepository repository)
     {
@@ -22,17 +27,27 @@ public sealed partial class BoardViewModel : ObservableObject
             repository.GetAll()
                 .OrderBy(n => n.ZIndex)
                 .Select(n => new NoteViewModel(n, OnNoteChanged)));
-        Notes.CollectionChanged += (_, _) => OnPropertyChanged(nameof(IsEmpty));
+        Notes.CollectionChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(IsEmpty));
+            OnPropertyChanged(nameof(SearchSummary));
+        };
     }
 
     public ObservableCollection<NoteViewModel> Notes { get; }
 
     public bool IsEmpty => Notes.Count == 0;
 
+    public string SearchSummary => string.IsNullOrWhiteSpace(SearchText)
+        ? ""
+        : $"Nalezeno: {Notes.Count(n => n.IsMatch)} z {Notes.Count}";
+
     /// <summary>Vytvoří lísteček s levým horním rohem na zadané pozici.</summary>
     [RelayCommand]
     private void AddNote(Point position)
     {
+        // Nový prázdný lísteček by jinak hledání hned ztlumilo.
+        SearchText = "";
         var note = new Note
         {
             X = Math.Clamp(position.X, 0, BoardWidth - NoteViewModel.Width),
@@ -53,6 +68,31 @@ public sealed partial class BoardViewModel : ObservableObject
         if (Notes.Remove(note))
         {
             _repository.Delete(note.Model.Id);
+            _deleted.Push(note);
+            UndoDeleteCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    private bool CanUndoDelete() => _deleted.Count > 0;
+
+    /// <summary>Vrátí naposledy smazaný lísteček (v rámci jednoho spuštění).</summary>
+    [RelayCommand(CanExecute = nameof(CanUndoDelete))]
+    private void UndoDelete()
+    {
+        var note = _deleted.Pop();
+        UndoDeleteCommand.NotifyCanExecuteChanged();
+
+        note.ApplySearch(SearchText);
+        Notes.Add(note);
+        _repository.Save(note.Model);
+        BringToFront(note);
+    }
+
+    partial void OnSearchTextChanged(string value)
+    {
+        foreach (var note in Notes)
+        {
+            note.ApplySearch(value);
         }
     }
 
