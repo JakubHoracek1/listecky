@@ -13,6 +13,11 @@ Nativní aplikace pro Windows (C#, WPF, .NET 10): korková nástěnka s připín
 - mazání a obnovení smazaného (`Ctrl+Z`, v rámci jednoho spuštění)
 - hledání bez ohledu na diakritiku a velikost písmen (`Ctrl+F`)
 - automatické ukládání
+- vzhled: dřevěný rám a korek, papír s ohnutým rohem, 3D špendlíky a animace
+
+Textury a ikona vznikají kódem (`Views/Textures.cs`, `tools/make-icon.ps1`). Písmo
+[Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand) je přibalené pod licencí
+[SIL OFL](src/Listecky/Assets/Fonts/OFL.txt).
 
 ## Spuštění
 
@@ -50,10 +55,11 @@ src/Listecky/
   Models/       data lístečku
   Services/     ukládání (INoteRepository, LiteDB), cesty
   ViewModels/   logika nástěnky a lístečku
-  Views/        okno, lísteček, textura korku
+  Views/        okno, lísteček, textury
   Behaviors/    přetahování
-  Converters/   barva -> štětec
-  Themes/       styly
+  Converters/   převody hodnot pro XAML
+  Themes/       paleta a styly
+  Assets/       písmo a ikona
 tests/Listecky.Tests/
 ```
 
