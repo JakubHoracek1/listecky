@@ -137,6 +137,8 @@ public sealed partial class BoardViewModel : ObservableObject
         UndoDeleteCommand.NotifyCanExecuteChanged();
 
         note.ApplySearch(SearchText);
+        // Nové zobrazení lístečku zase přehraje úvodní animaci.
+        note.AnimateEntry = true;
         // Ještě není v Notes, takže se změna vrstvy neukládá; uloží se níž celá.
         note.ZIndex = TopZIndex() + 1;
         Notes.Add(note);
@@ -245,7 +247,7 @@ public sealed partial class BoardViewModel : ObservableObject
                 note.X - ShadowReach, note.Y - ShadowReach,
                 NoteViewModel.Width + 2 * ShadowReach, NoteViewModel.Height + 2 * ShadowReach)
                 .IntersectsWith(area);
-            if (!nearArea && !note.IsEditing)
+            if (!nearArea && !note.IsHeld)
             {
                 continue;
             }
@@ -254,7 +256,7 @@ public sealed partial class BoardViewModel : ObservableObject
                 note.X + CoreInset, note.Y + CoreInset,
                 NoteViewModel.Width - 2 * CoreInset, NoteViewModel.Height - 2 * CoreInset);
             var exposed = coverage.Uncovered(core, MinExposedCells);
-            if (exposed < MinExposedCells && !note.IsEditing)
+            if (exposed < MinExposedCells && !note.IsHeld)
             {
                 continue;
             }
@@ -264,6 +266,17 @@ public sealed partial class BoardViewModel : ObservableObject
             if (full || result.Count >= MaxDrawn)
             {
                 break;
+            }
+        }
+
+        // Lístečky, do kterých se píše nebo které se táhnou, jsou už vykreslené. Zahodit je kvůli
+        // zakrytí nebo stropu by zrušilo rozepsaný text (zpožděný zápis) a přerušilo tažení.
+        var included = new HashSet<NoteViewModel>(result);
+        foreach (var note in VisibleNotes)
+        {
+            if (note.IsHeld && Notes.Contains(note) && included.Add(note))
+            {
+                result.Add(note);
             }
         }
 

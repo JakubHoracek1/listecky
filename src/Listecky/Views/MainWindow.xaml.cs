@@ -59,6 +59,7 @@ public partial class MainWindow : FluentWindow
         }
 
         var answer = System.Windows.MessageBox.Show(
+            this,
             $"Opravdu smazat všechny lístečky ({_board.Notes.Count})? Nepůjde to vrátit zpět.",
             "Lístečky", System.Windows.MessageBoxButton.YesNo, MessageBoxImage.Warning,
             System.Windows.MessageBoxResult.No);

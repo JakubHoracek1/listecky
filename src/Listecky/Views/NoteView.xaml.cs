@@ -19,6 +19,7 @@ public partial class NoteView : UserControl
     {
         InitializeComponent();
         Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
 
         // Kliknutí na lísteček nesmí propadnout na nástěnku (tam dvojklik přidává nový).
         MouseLeftButtonDown += (_, e) => e.Handled = true;
@@ -52,6 +53,16 @@ public partial class NoteView : UserControl
         }
     }
 
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        // Zmizelé zobrazení už nepíše ani netáhne; zbylý příznak by lísteček držel ve vykreslování.
+        if (Note is { } note)
+        {
+            note.IsEditing = false;
+            note.IsDragging = false;
+        }
+    }
+
     private void OnEditorGotFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         if (Note is { } note)
@@ -74,6 +85,16 @@ public partial class NoteView : UserControl
     private void SetDragging(bool dragging)
     {
         _isDragging = dragging && Note is { IsPinned: false };
+        if (Note is { } note)
+        {
+            note.IsDragging = _isDragging;
+            if (!dragging)
+            {
+                // Po puštění může lísteček zmizet z vykreslování (je mimo viditelnou část).
+                note.Moved?.Invoke();
+            }
+        }
+
         UpdateLift();
     }
 

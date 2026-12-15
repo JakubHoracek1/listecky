@@ -228,6 +228,24 @@ public class BoardViewModelTests
     }
 
     [Fact]
+    public void HeldNoteStaysDrawnEvenWhenViewportIsFullyCoveredAboveIt()
+    {
+        var board = CreateBoard();
+        // Zobrazená část leží celá uvnitř lístečku, takže ho nahoře zakryje úplně.
+        board.SetViewport(new Rect(150, 150, 20, 20));
+        var held = AddNote(board);
+        held.IsDragging = true;
+        AddNote(board);
+
+        Assert.Contains(held, board.VisibleNotes);
+
+        held.IsDragging = false;
+        board.RefreshVisible();
+
+        Assert.DoesNotContain(held, board.VisibleNotes);
+    }
+
+    [Fact]
     public void ZOrderFollowsCollectionOrderAfterBringToFrontAndUndo()
     {
         var board = CreateBoard();

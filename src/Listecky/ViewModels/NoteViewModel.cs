@@ -43,6 +43,12 @@ public sealed partial class NoteViewModel : ObservableObject
     /// <summary>Do lístečku se právě píše, takže se nesmí zahodit z vykreslování.</summary>
     public bool IsEditing { get; set; }
 
+    /// <summary>Lísteček se právě táhne; zmizením z vykreslování by se tažení přerušilo a poloha neuložila.</summary>
+    public bool IsDragging { get; set; }
+
+    /// <summary>Lísteček, který se nesmí zahodit z vykreslování (píše se do něj nebo se táhne).</summary>
+    public bool IsHeld => IsEditing || IsDragging;
+
     /// <summary>Zavolá se při posunu, aby nástěnka přepočítala, co je vidět.</summary>
     public Action? Moved { get; set; }
 
