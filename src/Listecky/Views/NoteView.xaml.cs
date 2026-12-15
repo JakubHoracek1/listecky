@@ -33,18 +33,43 @@ public partial class NoteView : UserControl
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        PlayEntry();
+        if (Note is not { } note)
+        {
+            return;
+        }
 
-        if (Note is { FocusOnLoad: true } note)
+        // Při odkrytí zpod jiných lístečků nebo posunu nástěnky se animace nepřehrává znovu.
+        if (note.AnimateEntry)
+        {
+            note.AnimateEntry = false;
+            PlayEntry();
+        }
+
+        if (note.FocusOnLoad)
         {
             note.FocusOnLoad = false;
             Dispatcher.BeginInvoke(() => Editor.Focus(), DispatcherPriority.Input);
         }
     }
 
+    private void OnEditorGotFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (Note is { } note)
+        {
+            note.IsEditing = true;
+        }
+    }
+
     // Binding zapisuje se zpožděním, při opuštění pole text uložíme hned.
-    private void OnEditorLostFocus(object sender, KeyboardFocusChangedEventArgs e) =>
+    private void OnEditorLostFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (Note is { } note)
+        {
+            note.IsEditing = false;
+        }
+
         Editor.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+    }
 
     private void SetDragging(bool dragging)
     {

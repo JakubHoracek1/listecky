@@ -10,4 +10,6 @@ public interface INoteRepository
     void Save(Note note);
 
     void Delete(Guid id);
+
+    void DeleteAll();
 }

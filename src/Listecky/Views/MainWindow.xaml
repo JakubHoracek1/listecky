@@ -6,7 +6,7 @@
                  xmlns:views="clr-namespace:Listecky.Views"
                  Title="Lístečky"
                  Width="1200" Height="800"
-                 MinWidth="900" MinHeight="520"
+                 MinWidth="1000" MinHeight="520"
                  WindowStartupLocation="CenterScreen"
                  WindowBackdropType="None"
                  WindowCornerPreference="Round"
@@ -59,6 +59,13 @@
                        Icon="{ui:SymbolIcon Add24}"
                        ToolTip="Ctrl+N"
                        Click="OnAddNoteClick" />
+            <ui:Button DockPanel.Dock="Right"
+                       Height="38" Padding="16,0" Margin="0,0,10,0"
+                       VerticalAlignment="Center"
+                       CornerRadius="19"
+                       Content="Smazat vše"
+                       Icon="{ui:SymbolIcon Delete24}"
+                       Click="OnDeleteAllClick" />
             <ui:Button DockPanel.Dock="Right"
                        Height="38" Padding="16,0" Margin="0,0,10,0"
                        VerticalAlignment="Center"
@@ -134,7 +141,7 @@
                           Height="{x:Static vm:BoardViewModel.BoardHeight}"
                           Background="{x:Static views:Textures.Cork}"
                           MouseLeftButtonDown="OnBoardMouseDown">
-                        <ItemsControl ItemsSource="{Binding Notes}" Focusable="False">
+                        <ItemsControl ItemsSource="{Binding VisibleNotes}" Focusable="False">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <Canvas />

@@ -11,8 +11,11 @@ Nativní aplikace pro Windows (C#, WPF, .NET 10): korková nástěnka s připín
 - špendlík: kliknutím lísteček připnete (červený) a nejde posunout
 - pět barev, paleta se ukáže po najetí myší
 - mazání a obnovení smazaného (`Ctrl+Z`, v rámci jednoho spuštění)
+- „Smazat vše“: odstraní všechny lístečky najednou (po potvrzení, nejde vrátit)
 - hledání bez ohledu na diakritiku a velikost písmen (`Ctrl+F`)
 - automatické ukládání
+- rychlost i při stovkách tisíc lístečků: kreslí se jen ty v zobrazené části nástěnky a ty, které
+  nejsou celé zakryté jinými (zakryté se přeskočí, drobné proužky zpod hromady také)
 - vzhled: dřevěný rám a korek, papír s ohnutým rohem, 3D špendlíky a animace
 
 Textury a ikona vznikají kódem (`Views/Textures.cs`, `tools/make-icon.ps1`). Písmo

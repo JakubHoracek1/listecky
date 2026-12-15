@@ -37,6 +37,15 @@ public sealed partial class NoteViewModel : ObservableObject
     /// <summary>Nově vytvořený lísteček si po zobrazení vezme kurzor.</summary>
     public bool FocusOnLoad { get; set; }
 
+    /// <summary>Úvodní animace se přehraje jen při prvním zobrazení, ne při každém odkrytí.</summary>
+    public bool AnimateEntry { get; set; } = true;
+
+    /// <summary>Do lístečku se právě píše, takže se nesmí zahodit z vykreslování.</summary>
+    public bool IsEditing { get; set; }
+
+    /// <summary>Zavolá se při posunu, aby nástěnka přepočítala, co je vidět.</summary>
+    public Action? Moved { get; set; }
+
     /// <summary>Odpovídá hledanému výrazu? Neodpovídající lístečky se ztlumí.</summary>
     [ObservableProperty]
     private bool _isMatch = true;
@@ -114,6 +123,7 @@ public sealed partial class NoteViewModel : ObservableObject
 
         X = Math.Clamp(X + dx, 0, BoardViewModel.BoardWidth - Width);
         Y = Math.Clamp(Y + dy, 0, BoardViewModel.BoardHeight - Height);
+        Moved?.Invoke();
     }
 
     public void CommitPosition() => _changed(this);

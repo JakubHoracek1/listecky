@@ -18,4 +18,6 @@ internal sealed class InMemoryNoteRepository : INoteRepository
     }
 
     public void Delete(Guid id) => Stored.Remove(id);
+
+    public void DeleteAll() => Stored.Clear();
 }

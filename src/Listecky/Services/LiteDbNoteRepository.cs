@@ -29,5 +29,7 @@ public sealed class LiteDbNoteRepository : INoteRepository, IDisposable
 
     public void Delete(Guid id) => _notes.Delete(id);
 
+    public void DeleteAll() => _notes.DeleteAll();
+
     public void Dispose() => _database.Dispose();
 }

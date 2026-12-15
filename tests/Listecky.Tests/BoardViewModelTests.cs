@@ -17,6 +17,21 @@ public class BoardViewModelTests
     }
 
     [Fact]
+    public void DeleteAllRemovesEverythingAndCannotBeUndone()
+    {
+        var board = CreateBoard();
+        AddNote(board);
+        AddNote(board);
+        board.DeleteNoteCommand.Execute(board.Notes[0]);
+
+        board.DeleteAllCommand.Execute(null);
+
+        Assert.True(board.IsEmpty);
+        Assert.Empty(_repository.Stored);
+        Assert.False(board.UndoDeleteCommand.CanExecute(null));
+    }
+
+    [Fact]
     public void AddNoteSavesItOnTop()
     {
         var board = CreateBoard();
@@ -82,6 +97,154 @@ public class BoardViewModelTests
         board.BringToFrontCommand.Execute(first);
 
         Assert.True(first.ZIndex > second.ZIndex);
+    }
+
+    private static void ShowWholeBoard(BoardViewModel board) =>
+        board.SetViewport(new Rect(0, 0, BoardViewModel.BoardWidth, BoardViewModel.BoardHeight));
+
+    [Fact]
+    public void FullyCoveredNotesAreNotDrawn()
+    {
+        var board = CreateBoard();
+        ShowWholeBoard(board);
+
+        for (var i = 0; i < 500; i++)
+        {
+            AddNote(board);
+        }
+
+        var visible = Assert.Single(board.VisibleNotes);
+        Assert.Same(board.Notes[^1], visible);
+        Assert.Equal(500, board.Notes.Count);
+    }
+
+    [Fact]
+    public void ScatteredNotesAreAllDrawn()
+    {
+        var board = CreateBoard();
+        ShowWholeBoard(board);
+
+        AddNote(board, 0, 0);
+        AddNote(board, 600, 0);
+        AddNote(board, 0, 600);
+        // Jen částečně zakrytý lísteček se kreslí.
+        AddNote(board, 100, 0);
+
+        Assert.Equal(4, board.VisibleNotes.Count);
+    }
+
+    [Fact]
+    public void DensePileOfManyNotesKeepsDrawnCountSmall()
+    {
+        var random = new Random(1);
+        for (var i = 0; i < 20_000; i++)
+        {
+            var note = new Note { ZIndex = i, X = random.Next(0, 2170), Y = random.Next(0, 1370) };
+            _repository.Stored[note.Id] = note;
+        }
+
+        var board = CreateBoard();
+        // Levý horní roh nástěnky: tady se okno otevře a kolem okraje je krytí nejřidší.
+        board.SetViewport(new Rect(0, 0, 1160, 600));
+
+        Assert.InRange(board.VisibleNotes.Count, 1, 400);
+        Assert.All(board.VisibleNotes, n => Assert.True(n.X < 1160 + 100 && n.Y < 600 + 100));
+        Assert.Equal(20_000, board.Notes.Count);
+    }
+
+    [Fact]
+    public void NotesOutsideViewportAreNotDrawn()
+    {
+        var board = CreateBoard();
+        board.SetViewport(new Rect(0, 0, 500, 500));
+
+        var near = AddNote(board, 100, 100);
+        AddNote(board, 1500, 1000);
+
+        Assert.Same(near, Assert.Single(board.VisibleNotes));
+
+        board.SetViewport(new Rect(1400, 900, 500, 500));
+
+        Assert.Same(board.Notes[1], Assert.Single(board.VisibleNotes));
+    }
+
+    [Fact]
+    public void RemovingTopNoteRevealsTheOneBelow()
+    {
+        var board = CreateBoard();
+        ShowWholeBoard(board);
+        var below = AddNote(board);
+        var top = AddNote(board);
+        Assert.Same(top, Assert.Single(board.VisibleNotes));
+
+        board.DeleteNoteCommand.Execute(top);
+
+        Assert.Same(below, Assert.Single(board.VisibleNotes));
+    }
+
+    [Fact]
+    public void MovingTopNoteAwayRevealsTheOneBelow()
+    {
+        var board = CreateBoard();
+        ShowWholeBoard(board);
+        var below = AddNote(board);
+        var top = AddNote(board);
+
+        top.MoveBy(400, 0);
+
+        Assert.Equal(2, board.VisibleNotes.Count);
+        Assert.Contains(below, board.VisibleNotes);
+    }
+
+    [Fact]
+    public void NotesFilteredOutBySearchDoNotHideOthers()
+    {
+        var board = CreateBoard();
+        ShowWholeBoard(board);
+        var below = AddNote(board);
+        below.Text = "mléko";
+        var top = AddNote(board);
+        top.Text = "chleba";
+        Assert.Same(top, Assert.Single(board.VisibleNotes));
+
+        board.SearchText = "mleko";
+
+        Assert.Equal(2, board.VisibleNotes.Count);
+        Assert.Contains(below, board.VisibleNotes);
+    }
+
+    [Fact]
+    public void NoteBeingEditedIsAlwaysDrawn()
+    {
+        var board = CreateBoard();
+        ShowWholeBoard(board);
+        var edited = AddNote(board);
+        edited.IsEditing = true;
+        AddNote(board);
+
+        board.RefreshVisible();
+
+        Assert.Contains(edited, board.VisibleNotes);
+    }
+
+    [Fact]
+    public void ZOrderFollowsCollectionOrderAfterBringToFrontAndUndo()
+    {
+        var board = CreateBoard();
+        var first = AddNote(board);
+        var second = AddNote(board);
+        var third = AddNote(board);
+
+        board.BringToFrontCommand.Execute(first);
+        Assert.Equal([second, third, first], board.Notes);
+
+        board.DeleteNoteCommand.Execute(first);
+        AddNote(board);
+        board.UndoDeleteCommand.Execute(null);
+
+        Assert.Same(first, board.Notes[^1]);
+        Assert.Equal(board.Notes.OrderBy(n => n.ZIndex), board.Notes);
+        Assert.Equal(board.Notes.Select(n => n.ZIndex).Distinct().Count(), board.Notes.Count);
     }
 
     [Fact]
